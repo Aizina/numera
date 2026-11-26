@@ -1,0 +1,14 @@
+# Time tracking
+
+Full Stack Web Development Project
+
+Target: 10 ECTS
+Required project work: 175 hours
+
+| Date | Hours | Description |
+|------|-------|-------------|
+|      |       |             |
+| 26.11 | 1  | Implement gradient descent algorithm and tested FastAPI endpoints 
+| 26.11 | 3 | Build gradient descent laboratory interface and convergence visualization 
+
+ 

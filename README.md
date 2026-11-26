@@ -40,6 +40,8 @@ architecture suggestions, explanations,
 debugging assistance, and documentation drafting.
 
 
+Tests were mostly written by openAI ChatGPT and they are written so in their comments. 
+
 ## Deployment
 
 Not yet deployed.
