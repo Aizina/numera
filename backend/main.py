@@ -1,0 +1,67 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from algorithms.gradient_descent import gradient_descent
+
+
+app = FastAPI(
+    title="Numera API",
+    description="Computational Mathematics and Data Science API",
+    version="0.1.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class GradientDescentRequest(BaseModel):
+    initial_x: float = Field(
+        default=4.0,
+        ge=-10,
+        le=10,
+        allow_inf_nan=False,
+    )
+
+    learning_rate: float = Field(
+        default=0.15,
+        gt=0,
+        le=1.5,
+        allow_inf_nan=False,
+    )
+
+    max_iterations: int = Field(
+        default=30,
+        ge=1,
+        le=1000,
+    )
+
+
+@app.get("/")
+def root():
+    return {
+        "name": "Numera API",
+        "version": "0.1.0",
+        "status": "running",
+    }
+
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok"}
+
+
+@app.post("/api/optimization/gradient-descent")
+def run_gradient_descent(request: GradientDescentRequest):
+    return gradient_descent(
+        initial_x=request.initial_x,
+        learning_rate=request.learning_rate,
+        max_iterations=request.max_iterations,
+    )
