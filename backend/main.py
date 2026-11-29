@@ -3,12 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from algorithms.gradient_descent import gradient_descent
+from routers.auth import router as auth_router
 
 
 app = FastAPI(
     title="Numera API",
     description="Computational Mathematics and Data Science API",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 app.add_middleware(
@@ -18,8 +19,10 @@ app.add_middleware(
         "http://127.0.0.1:3000",
     ],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
+
+app.include_router(auth_router)
 
 
 class GradientDescentRequest(BaseModel):
@@ -48,7 +51,7 @@ class GradientDescentRequest(BaseModel):
 def root():
     return {
         "name": "Numera API",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "status": "running",
     }
 
@@ -59,7 +62,9 @@ def health_check():
 
 
 @app.post("/api/optimization/gradient-descent")
-def run_gradient_descent(request: GradientDescentRequest):
+def run_gradient_descent(
+    request: GradientDescentRequest,
+):
     return gradient_descent(
         initial_x=request.initial_x,
         learning_rate=request.learning_rate,
