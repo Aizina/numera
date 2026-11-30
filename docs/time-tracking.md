@@ -13,3 +13,4 @@ Required project work: 175 hours
 | 29.11 | 4 | Configure PostgreSQL, SQLAlchemy models and Alembic migrations
 | 29.11 | 2 | Implement secure registration and database-backed session authentication
 | 30.11 | 4.5 | Implement authentication pages and protected research dashboard
+| 30.11 | 1 | Add persistent experiment model and database migration
