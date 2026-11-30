@@ -20,10 +20,39 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Python
 - FastAPI
 - Pytest
+- PostgreSQL
+- SQLAlchemy
+- Alembic
+- Docker Compose
+- Argon2 password hashing
+- Database-backed session authentication
 
 ## Current functionality
 
-The initial version focuses on a gradient descent experiment.
+### Numerical Optimization
+
+- Gradient descent implementation
+- Configurable optimization parameters
+- Convergence visualization
+- Detailed iteration history
+
+### Authentication
+
+- User registration
+- Email and password authentication
+- Argon2 password hashing
+- Database-backed sessions
+- Secure HttpOnly cookies
+- Protected user dashboard
+- Session invalidation on logout
+
+### Infrastructure
+
+- PostgreSQL database
+- SQLAlchemy ORM
+- Alembic database migrations
+- Docker Compose development environment
+- Automated backend tests
 
 ## Development status
 
