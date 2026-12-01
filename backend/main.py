@@ -4,12 +4,13 @@ from pydantic import BaseModel, Field
 
 from algorithms.gradient_descent import gradient_descent
 from routers.auth import router as auth_router
+from routers.experiments import router as experiments_router
 
 
 app = FastAPI(
     title="Numera API",
     description="Computational Mathematics and Data Science API",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -18,11 +19,20 @@ app.add_middleware(
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ],
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_methods=[
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+    ],
+    allow_headers=[
+        "Content-Type",
+        "Authorization",
+    ],
 )
 
 app.include_router(auth_router)
+app.include_router(experiments_router)
 
 
 class GradientDescentRequest(BaseModel):
@@ -51,7 +61,7 @@ class GradientDescentRequest(BaseModel):
 def root():
     return {
         "name": "Numera API",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "status": "running",
     }
 
