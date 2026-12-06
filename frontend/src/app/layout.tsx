@@ -48,6 +48,13 @@ export default function RootLayout({
               </Link>
 
               <Link
+                href="/experiments"
+                className="text-slate-400 hover:text-white"
+              >
+                Experiments
+              </Link>
+
+              <Link
                 href="/login"
                 className="text-slate-400 hover:text-white"
               >

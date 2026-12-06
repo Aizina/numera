@@ -108,6 +108,7 @@ export default async function DashboardPage() {
           </section>
 
           <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+
             <div className="mb-4 text-3xl text-blue-400">
               Σ
             </div>
@@ -117,9 +118,17 @@ export default async function DashboardPage() {
             </h2>
 
             <p className="mt-2 text-sm text-slate-400">
-              Persistent experiment storage will be
-              introduced in the next development stage.
+              Manage your saved experiments, review optimization
+              results and reproduce previous computations.
             </p>
+
+            <Link
+              href="/experiments"
+              className="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold transition hover:bg-blue-500"
+            >
+              View experiments
+            </Link>
+
           </section>
 
         </div>

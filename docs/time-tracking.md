@@ -14,4 +14,5 @@ Required project work: 175 hours
 | 29.11 | 2 | Implement secure registration and database-backed session authentication
 | 30.11 | 4.5 | Implement authentication pages and protected research dashboard
 | 30.11 | 1 | Add persistent experiment model and database migration
-| 01.12 | 2 | Implement experiment CRUD, filtering, CSV export and ownership tests
+| 01.12 | 2 | Implement experiment CRUD, filtering, CSV export and ownership testsccd
+| 06.12 | 5 | Build research workspace with experiment management and CSV export
