@@ -9,6 +9,7 @@ import {
   runGradientDescent,
   type OptimizationResult,
 } from "@/services/optimization";
+import Link from "next/dist/client/link";
 
 export default function Home() {
   const [initialX, setInitialX] = useState("4");
@@ -196,7 +197,16 @@ export default function Home() {
                 disabled={loading}
                 className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? "Running..." : "Run experiment"}
+                {loading ? "Running..." : <Link
+                  href={`/experiments?${new URLSearchParams({
+                    initial_x: initialX,
+                    learning_rate: learningRate,
+                    max_iterations: maxIterations,
+                  }).toString()}#new-experiment`}
+                  className="block w-full rounded-lg border border-blue-500/40 px-4 py-3 text-center text-sm font-semibold text-blue-400 transition hover:bg-blue-500/10"
+                >
+                  Run and save these parameters
+                </Link>}
               </button>
 
               {error && (

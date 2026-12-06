@@ -54,6 +54,35 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Docker Compose development environment
 - Automated backend tests
 
+### Experiment Management
+
+- Persistent storage of mathematical experiments in PostgreSQL.
+- Full CRUD functionality for saved experiments.
+- User-specific research workspaces.
+- Experiment search, filtering, sorting, and pagination.
+- Server-side numerical computation and input validation.
+- Preservation of algorithm parameters and iteration history.
+- Algorithm version tracking.
+- Re-execution of saved experiments without overwriting results.
+- CSV export of computational results.
+- Interactive convergence visualization.
+- Ownership-based access control.
+- Automated tests for experiment management and authorization.
+
+## Experiment API
+
+All experiment endpoints require authentication.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/experiments | Create an experiment |
+| GET | /api/experiments | List experiments |
+| GET | /api/experiments/{id} | Get experiment details |
+| PUT | /api/experiments/{id} | Update metadata |
+| DELETE | /api/experiments/{id} | Delete experiment |
+| POST | /api/experiments/{id}/rerun | Reproduce an experiment |
+| GET | /api/experiments/{id}/export | Export results as CSV |
+
 ## Development status
 
 Work in progress.

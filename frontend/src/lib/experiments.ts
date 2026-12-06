@@ -1,0 +1,146 @@
+
+import "server-only";
+
+import { redirect } from "next/navigation";
+
+import { getSessionToken } from "@/lib/auth";
+
+import type {
+  GradientDescentParams,
+  OptimizationResult,
+} from "@/services/optimization";
+
+
+const API_URL = (
+  process.env.API_URL ?? "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
+
+export interface ExperimentParameters
+  extends GradientDescentParams {
+  tolerance: number;
+}
+
+
+export interface ExperimentSummary {
+  id: number;
+  name: string;
+  description: string;
+  algorithm: string;
+  algorithm_version: string;
+  status: OptimizationResult["status"];
+  final_loss: number;
+  created_at: string;
+  updated_at: string;
+}
+
+
+export interface Experiment extends ExperimentSummary {
+  parameters: ExperimentParameters;
+  result: OptimizationResult;
+}
+
+
+export interface ExperimentList {
+  items: ExperimentSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+
+export function parseExperimentId(
+  value: string
+): number | null {
+  if (!/^[1-9]\d*$/.test(value)) {
+    return null;
+  }
+
+  const id = Number(value);
+
+  if (
+    !Number.isSafeInteger(id) ||
+    id > 2147483647
+  ) {
+    return null;
+  }
+
+  return id;
+}
+
+
+export async function experimentFetch(
+  path = "",
+  options: RequestInit = {}
+): Promise<Response> {
+  const token = await getSessionToken();
+
+  if (!token) {
+    return new Response(null, {
+      status: 401,
+    });
+  }
+
+  const headers = new Headers(options.headers);
+
+  headers.set(
+    "Authorization",
+    `Bearer ${token}`
+  );
+
+  if (options.body) {
+    headers.set(
+      "Content-Type",
+      "application/json"
+    );
+  }
+
+  return fetch(
+    `${API_URL}/api/experiments${path}`,
+    {
+      ...options,
+      headers,
+      cache: "no-store",
+    }
+  );
+}
+
+
+export async function getExperiments(
+  query: URLSearchParams
+): Promise<ExperimentList> {
+  const response = await experimentFetch(
+    `?${query.toString()}`
+  );
+
+  if (response.status === 401) {
+    redirect("/login");
+  }
+
+  if (!response.ok) {
+    throw new Error("Unable to load experiments.");
+  }
+
+  return response.json();
+}
+
+
+export async function getExperiment(
+  id: number
+): Promise<Experiment | null> {
+  const response = await experimentFetch(`/${id}`);
+
+  if (response.status === 401) {
+    redirect("/login");
+  }
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("Unable to load experiment.");
+  }
+
+  return response.json();
+}

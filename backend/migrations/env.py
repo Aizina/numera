@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 
 from database import Base, engine, DATABASE_URL
-from models import User, UserSession  # noqa: F401
+from models import User, UserSession, Experiment  # noqa: F401
 
 
 config = context.config
