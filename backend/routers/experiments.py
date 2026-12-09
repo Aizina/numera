@@ -1,7 +1,12 @@
 import csv
 import io
 from typing import Annotated, Literal
+from algorithms.optimizer import (
+    solve,
+    ADVANCED_VERSION,
+)
 
+from schemas.optimization import AdvancedParameters
 from fastapi import (
     APIRouter,
     Depends,
@@ -87,16 +92,35 @@ def create_saved_experiment(
     user_id: int,
     db: Session,
 ) -> Experiment:
-    parameters = data.parameters.model_dump()
+    parameters = data.parameters.model_dump(
+        mode="json"
+    )
 
-    result = gradient_descent(**parameters)
+    if isinstance(
+        data.parameters,
+        AdvancedParameters,
+    ):
+        result = solve(
+            data.parameters
+        ).model_dump(mode="json")
+
+        algorithm = data.parameters.algorithm
+        algorithm_version = ADVANCED_VERSION
+
+    else:
+        result = gradient_descent(
+            **parameters
+        )
+
+        algorithm = ALGORITHM
+        algorithm_version = ALGORITHM_VERSION
 
     experiment = Experiment(
         user_id=user_id,
         name=data.name,
         description=data.description,
-        algorithm=ALGORITHM,
-        algorithm_version=ALGORITHM_VERSION,
+        algorithm=algorithm,
+        algorithm_version=algorithm_version,
         parameters=parameters,
         result=result,
         status=result["status"],
@@ -299,21 +323,41 @@ def rerun_experiment(
         db,
     )
 
-    if (
-        original.algorithm != ALGORITHM
-        or original.algorithm_version != ALGORITHM_VERSION
-    ):
-        raise HTTPException(
-            status_code=409,
-            detail="Original algorithm version is unavailable",
+    if "function" in original.parameters:
+        if original.algorithm_version != ADVANCED_VERSION:
+            raise HTTPException(
+                status_code=409,
+                detail="Original algorithm version is unavailable",
+            )
+
+        parameters = AdvancedParameters.model_validate(
+            original.parameters
+        )
+
+        if parameters.algorithm != original.algorithm:
+            raise HTTPException(
+                status_code=409,
+                detail="Algorithm metadata mismatch",
+            )
+
+    else:
+        if (
+            original.algorithm != ALGORITHM
+            or original.algorithm_version != ALGORITHM_VERSION
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Original algorithm version is unavailable",
+            )
+
+        parameters = ExperimentParameters.model_validate(
+            original.parameters
         )
 
     data = ExperimentCreate(
         name=f"{original.name[:112]} (rerun)",
         description=original.description,
-        parameters=ExperimentParameters.model_validate(
-            original.parameters
-        ),
+        parameters=parameters,
     )
 
     return create_saved_experiment(
@@ -338,34 +382,84 @@ def export_experiment(
     output = io.StringIO(newline="")
     writer = csv.writer(output)
 
-    writer.writerow([
-        "iteration",
-        "x",
-        "loss",
-        "gradient",
-        "algorithm",
-        "algorithm_version",
-        "initial_x",
-        "learning_rate",
-        "max_iterations",
-        "tolerance",
-    ])
-
     parameters = experiment.parameters
 
-    for point in experiment.result["history"]:
+    if "function" in parameters:
+        dimension = len(
+            parameters["initial_x"]
+        )
+
         writer.writerow([
-            point["iteration"],
-            point["x"],
-            point["loss"],
-            point["gradient"],
-            experiment.algorithm,
-            experiment.algorithm_version,
-            parameters["initial_x"],
-            parameters["learning_rate"],
-            parameters["max_iterations"],
-            parameters["tolerance"],
+            "iteration",
+            *[
+                f"x_{i + 1}"
+                for i in range(dimension)
+            ],
+            "loss",
+            *[
+                f"gradient_{i + 1}"
+                for i in range(dimension)
+            ],
+            "gradient_norm",
+            "algorithm",
+            "algorithm_version",
+            "function",
+            *[
+                f"initial_x_{i + 1}"
+                for i in range(dimension)
+            ],
+            "learning_rate",
+            "momentum",
+            "max_iterations",
+            "tolerance",
+            "stop_reason",
         ])
+
+        for point in experiment.result["history"]:
+            writer.writerow([
+                point["iteration"],
+                *point["x"],
+                point["loss"],
+                *point["gradient"],
+                point["gradient_norm"],
+                experiment.algorithm,
+                experiment.algorithm_version,
+                parameters["function"],
+                *parameters["initial_x"],
+                parameters.get("learning_rate"),
+                parameters.get("momentum"),
+                parameters["max_iterations"],
+                parameters["tolerance"],
+                experiment.result["stop_reason"],
+            ])
+
+    else:
+        writer.writerow([
+            "iteration",
+            "x",
+            "loss",
+            "gradient",
+            "algorithm",
+            "algorithm_version",
+            "initial_x",
+            "learning_rate",
+            "max_iterations",
+            "tolerance",
+        ])
+
+        for point in experiment.result["history"]:
+            writer.writerow([
+                point["iteration"],
+                point["x"],
+                point["loss"],
+                point["gradient"],
+                experiment.algorithm,
+                experiment.algorithm_version,
+                parameters["initial_x"],
+                parameters["learning_rate"],
+                parameters["max_iterations"],
+                parameters["tolerance"],
+            ])
 
     return Response(
         content=output.getvalue(),

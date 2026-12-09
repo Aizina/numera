@@ -420,3 +420,61 @@ def test_user_cannot_access_another_users_experiments(client):
 
     assert response.status_code == 200
     assert response.json()["name"] == EXPERIMENT_DATA["name"]
+
+def test_advanced_experiment_lifecycle(client):
+    headers = create_user(client)
+
+    experiment = save_experiment(
+        client,
+        headers,
+        name="Advanced Newton experiment",
+        parameters={
+            "algorithm": "newton",
+            "function": "sphere",
+            "initial_x": [4, -3, 2],
+            "max_iterations": 100,
+            "tolerance": 1e-6,
+        },
+    )
+
+    assert experiment["algorithm"] == "newton"
+    assert experiment["algorithm_version"] == "2.0.0"
+
+    assert experiment["result"]["final_x"] == [
+        0.0, 0.0, 0.0
+    ]
+
+    experiment_id = experiment["id"]
+
+    response = client.post(
+        f"/api/experiments/{experiment_id}/rerun",
+        headers=headers,
+    )
+
+    assert response.status_code == 201
+
+    rerun = response.json()
+
+    assert rerun["id"] != experiment_id
+    assert rerun["result"] == experiment["result"]
+
+    response = client.get(
+        f"/api/experiments/{experiment_id}/export",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+
+    rows = list(
+        csv.DictReader(
+            io.StringIO(response.text)
+        )
+    )
+
+    assert len(rows) == 2
+
+    assert float(rows[0]["x_1"]) == 4
+    assert float(rows[0]["x_2"]) == -3
+    assert float(rows[0]["x_3"]) == 2
+
+    assert float(rows[-1]["loss"]) == 0
