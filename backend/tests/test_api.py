@@ -45,3 +45,34 @@ def test_invalid_request():
     )
 
     assert response.status_code == 422
+
+def test_advanced_optimization():
+    response = client.post(
+        "/api/optimization/solve",
+        json={
+            "algorithm": "newton",
+            "function": "sphere",
+            "initial_x": [4, -3, 2],
+        },
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["status"] == "converged"
+    assert result["final_loss"] == 0
+    assert result["iterations"] == 1
+
+
+def test_invalid_advanced_optimization():
+    response = client.post(
+        "/api/optimization/solve",
+        json={
+            "algorithm": "conjugate_gradient",
+            "function": "rosenbrock",
+            "initial_x": [-1.2, 1],
+        },
+    )
+
+    assert response.status_code == 422

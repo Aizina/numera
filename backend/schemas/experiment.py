@@ -1,6 +1,9 @@
 from datetime import datetime
 from typing import Annotated, Literal
-
+from schemas.optimization import (
+    AdvancedParameters,
+    AdvancedResult,
+)
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -13,6 +16,7 @@ ExperimentStatus = Literal[
     "converged",
     "diverged",
     "max_iterations",
+    "stalled",
 ]
 
 ExperimentName = Annotated[
@@ -69,7 +73,10 @@ class ExperimentCreate(BaseModel):
 
     name: ExperimentName
     description: ExperimentDescription = ""
-    parameters: ExperimentParameters
+
+    parameters: (
+        ExperimentParameters | AdvancedParameters
+    )
 
 
 class ExperimentUpdate(BaseModel):
@@ -113,8 +120,13 @@ class ExperimentSummary(BaseModel):
 
 
 class ExperimentResponse(ExperimentSummary):
-    parameters: ExperimentParameters
-    result: OptimizationResult
+    parameters: (
+        ExperimentParameters | AdvancedParameters
+    )
+
+    result: (
+        OptimizationResult | AdvancedResult
+    )
 
 
 class ExperimentListResponse(BaseModel):

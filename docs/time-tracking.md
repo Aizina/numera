@@ -16,3 +16,6 @@ Required project work: 175 hours
 | 30.11 | 1 | Add persistent experiment model and database migration
 | 01.12 | 2 | Implement experiment CRUD, filtering, CSV export and ownership testsccd
 | 06.12 | 5 | Build research workspace with experiment management and CSV export
+| 07.12 | 4 | Implement multidimensional optimization engine and validate against SciPy
+| 09.12 | 3.5 | Integrate advanced optimization with experiment storage and CSV export
+| 10.12 | 6 | Build multidimensional optimization laboratory and mathematical documentation

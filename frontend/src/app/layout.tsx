@@ -41,6 +41,13 @@ export default function RootLayout({
               </Link>
 
               <Link
+                href="/optimization"
+                className="text-slate-400 hover:text-white"
+              >
+                Optimization
+              </Link>
+
+              <Link
                 href="/dashboard"
                 className="text-slate-400 hover:text-white"
               >

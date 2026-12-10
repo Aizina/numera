@@ -1,7 +1,7 @@
 import type { Iteration } from "@/services/optimization";
 
 interface Props {
-  history: Iteration[];
+  history: Pick<Iteration, "iteration" | "loss">[];
 }
 
 export default function ConvergenceChart({ history }: Props) {

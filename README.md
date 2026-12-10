@@ -26,6 +26,8 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Docker Compose
 - Argon2 password hashing
 - Database-backed session authentication
+- NumPy
+- SciPy
 
 ## Current functionality
 
@@ -68,6 +70,24 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Interactive convergence visualization.
 - Ownership-based access control.
 - Automated tests for experiment management and authorization.
+
+### Advanced Mathematical Engine
+
+- Multidimensional numerical optimization (2–10 dimensions).
+- Gradient Descent and Momentum.
+- Damped Newton's Method.
+- BFGS quasi-Newton optimization.
+- Linear Conjugate Gradient.
+- Sphere, Rosenbrock and ill-conditioned quadratic benchmarks.
+- Analytical gradient and Hessian computation.
+- Armijo backtracking line search.
+- Gradient norm-based stopping criterion.
+- Numerical validation against SciPy.
+- Finite difference derivative verification.
+- Persistent multidimensional experiments.
+- Reproducible experiment parameters and CSV export.
+
+[Mathematical engine documentation](docs/mathematical-engine.md)
 
 ## Experiment API
 
