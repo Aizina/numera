@@ -21,6 +21,52 @@ export interface ExperimentParameters
   tolerance: number;
 }
 
+export type Algorithm =
+  | "gradient_descent"
+  | "momentum"
+  | "newton"
+  | "bfgs"
+  | "conjugate_gradient";
+
+export type Objective =
+  | "sphere"
+  | "rosenbrock"
+  | "ill_conditioned";
+
+export type ExperimentStatus =
+  | OptimizationResult["status"]
+  | "stalled";
+
+export interface AdvancedParameters {
+  algorithm: Algorithm;
+  function: Objective;
+  initial_x: number[];
+  learning_rate: number | null;
+  momentum: number | null;
+  max_iterations: number;
+  tolerance: number;
+}
+
+export interface AdvancedIteration {
+  iteration: number;
+  x: number[];
+  loss: number;
+  gradient: number[];
+  gradient_norm: number;
+}
+
+export interface AdvancedResult {
+  algorithm: Algorithm;
+  function: Objective;
+  initial_x: number[];
+  learning_rate: number | null;
+  final_x: number[];
+  final_loss: number;
+  iterations: number;
+  status: ExperimentStatus;
+  stop_reason: string;
+  history: AdvancedIteration[];
+}
 
 export interface ExperimentSummary {
   id: number;
@@ -28,7 +74,7 @@ export interface ExperimentSummary {
   description: string;
   algorithm: string;
   algorithm_version: string;
-  status: OptimizationResult["status"];
+  status: ExperimentStatus;
   final_loss: number;
   created_at: string;
   updated_at: string;
@@ -36,8 +82,8 @@ export interface ExperimentSummary {
 
 
 export interface Experiment extends ExperimentSummary {
-  parameters: ExperimentParameters;
-  result: OptimizationResult;
+  parameters: ExperimentParameters | AdvancedParameters;
+  result: OptimizationResult | AdvancedResult;
 }
 
 

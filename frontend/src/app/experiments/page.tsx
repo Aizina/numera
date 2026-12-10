@@ -71,6 +71,7 @@ export default async function ExperimentsPage({
     "converged",
     "diverged",
     "max_iterations",
+    "stalled",
   ].includes(rawStatus)
     ? rawStatus
     : "";
@@ -155,6 +156,13 @@ export default async function ExperimentsPage({
           >
             + New experiment
           </a>
+
+          <Link
+            href="/optimization"
+            className="rounded-lg border border-blue-500/40 px-5 py-3 text-sm font-semibold text-blue-400 hover:bg-blue-500/10"
+          >
+            Advanced optimization
+          </Link>
         </header>
 
         {error && (
@@ -371,6 +379,10 @@ export default async function ExperimentsPage({
 
                 <option value="max_iterations">
                   Iteration limit
+                </option>
+
+                <option value="stalled">
+                  Numerically stalled
                 </option>
               </select>
 

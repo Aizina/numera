@@ -33,6 +33,19 @@ interface Props {
 }
 
 
+function formatNumeric(
+  value: number | number[],
+  precision = 4
+): string {
+  if (Array.isArray(value)) {
+    return `[${value
+      .map((item) => item.toExponential(precision))
+      .join(", ")}]`;
+  }
+
+  return value.toExponential(precision);
+}
+
 export default async function ExperimentDetailsPage({
   params,
   searchParams,
@@ -68,6 +81,7 @@ export default async function ExperimentDetailsPage({
     converged: "Converged",
     diverged: "Diverged",
     max_iterations: "Iteration limit reached",
+    stalled: "Numerically stalled",
   };
 
   const statusColor =
@@ -80,23 +94,44 @@ export default async function ExperimentDetailsPage({
   const parameterRows = [
     {
       name: "Objective function",
-      value: result.function,
+      value: result.function.replace(/_/g, " "),
     },
     {
       name: "Initial point",
-      value: parameters.initial_x,
+      value: Array.isArray(parameters.initial_x)
+        ? `[${parameters.initial_x.join(", ")}]`
+        : String(parameters.initial_x),
+    },
+    {
+      name: "Dimension",
+      value: Array.isArray(parameters.initial_x)
+        ? parameters.initial_x.length
+        : 1,
     },
     {
       name: "Learning rate",
-      value: parameters.learning_rate,
+      value: parameters.learning_rate ?? "Not applicable",
     },
+
+    ...(
+      "momentum" in parameters &&
+      parameters.momentum !== null
+        ? [
+            {
+              name: "Momentum",
+              value: parameters.momentum,
+            },
+          ]
+        : []
+    ),
+
     {
       name: "Maximum iterations",
       value: parameters.max_iterations,
     },
     {
       name: "Tolerance",
-      value: parameters.tolerance.toExponential(0),
+      value: parameters.tolerance.toExponential(),
     },
     {
       name: "Algorithm version",
@@ -180,11 +215,11 @@ export default async function ExperimentDetailsPage({
           {[
             {
               label: "Final x",
-              value: result.final_x.toExponential(4),
+              value: formatNumeric(result.final_x),
             },
             {
               label: "Final loss",
-              value: result.final_loss.toExponential(4),
+              value: formatNumeric(result.final_loss),
             },
             {
               label: "Iterations",
@@ -226,6 +261,18 @@ export default async function ExperimentDetailsPage({
                 Objective function value per iteration
               </p>
 
+              {"stop_reason" in result && (
+                <div className="mb-5 rounded-lg border border-slate-700 bg-slate-950 p-4">
+                  <p className="text-xs text-slate-400">
+                    Stopping criterion
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-200">
+                    {result.stop_reason}
+                  </p>
+                </div>
+              )}
+
               <ConvergenceChart history={result.history} />
 
             </section>
@@ -259,7 +306,7 @@ export default async function ExperimentDetailsPage({
                         </td>
 
                         <td className="p-3">
-                          {point.x.toExponential(5)}
+                          {formatNumeric(point.x, 5)}
                         </td>
 
                         <td className="p-3">
@@ -267,7 +314,7 @@ export default async function ExperimentDetailsPage({
                         </td>
 
                         <td className="p-3">
-                          {point.gradient.toExponential(5)}
+                          {formatNumeric(point.gradient, 5)}
                         </td>
                       </tr>
                     ))}
