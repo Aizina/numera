@@ -478,3 +478,58 @@ def test_advanced_experiment_lifecycle(client):
     assert float(rows[0]["x_3"]) == 2
 
     assert float(rows[-1]["loss"]) == 0
+
+
+def test_landscape_access_and_validation(client):
+    owner = create_user(
+        client,
+        "owner@example.com",
+    )
+
+    other_user = create_user(
+        client,
+        "other@example.com",
+    )
+
+    experiment = save_experiment(
+        client,
+        owner,
+        parameters={
+            "algorithm": "newton",
+            "function": "sphere",
+            "initial_x": [4, -3, 2],
+        },
+    )
+
+    url = (
+        f"/api/experiments/"
+        f"{experiment['id']}/landscape"
+    )
+
+    response = client.get(
+        url,
+        headers=owner,
+    )
+
+    assert response.status_code == 200
+    assert response.json()["dimension"] == 3
+
+    assert client.get(
+        url,
+        headers=other_user,
+    ).status_code == 404
+
+    assert client.get(url).status_code == 401
+
+    assert client.get(
+        url,
+        headers=owner,
+        params={"axis_x": 1, "axis_y": 1},
+    ).status_code == 422
+
+    legacy = save_experiment(client, owner)
+
+    assert client.get(
+        f"/api/experiments/{legacy['id']}/landscape",
+        headers=owner,
+    ).status_code == 422
