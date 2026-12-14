@@ -25,6 +25,8 @@ from database import get_db
 from models import Experiment, User
 from routers.auth import get_current_user
 
+from algorithms.visualization import build_landscape
+
 from schemas.experiment import (
     ExperimentCreate,
     ExperimentUpdate,
@@ -470,3 +472,48 @@ def export_experiment(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.get("/{experiment_id}/landscape")
+def get_experiment_landscape(
+    experiment_id: ExperimentId,
+    db: DatabaseSession,
+    user: CurrentUser,
+    axis_x: int = Query(default=0, ge=0, le=9),
+    axis_y: int = Query(default=1, ge=0, le=9),
+    range_mode: Literal[
+        "focus", "trajectory"
+    ] = "focus",
+):
+    experiment = get_owned_experiment(
+        experiment_id,
+        user.id,
+        db,
+    )
+
+    parameters = experiment.parameters
+
+    if "function" not in parameters:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Landscape visualization requires "
+                "a multidimensional experiment"
+            ),
+        )
+
+    try:
+        return build_landscape(
+            function=parameters["function"],
+            initial_x=parameters["initial_x"],
+            history=experiment.result["history"],
+            axis_x=axis_x,
+            axis_y=axis_y,
+            range_mode=range_mode,
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error),
+        ) from error

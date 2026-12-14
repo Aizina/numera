@@ -163,6 +163,13 @@ export default async function ExperimentsPage({
           >
             Advanced optimization
           </Link>
+
+          <Link
+            href="/compare"
+            className="rounded-lg border border-blue-500/40 px-5 py-3 text-sm font-semibold text-blue-400 hover:bg-blue-500/10"
+          >
+            Compare experiments
+          </Link>
         </header>
 
         {error && (

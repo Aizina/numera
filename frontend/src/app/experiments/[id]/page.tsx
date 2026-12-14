@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import ConvergenceChart from "@/components/ConvergenceChart";
-
 import {
   getExperiment,
   parseExperimentId,
@@ -14,6 +12,15 @@ import {
   deleteExperimentAction,
   rerunExperimentAction,
 } from "@/app/experiments/actions";
+
+import ScientificConvergence from "@/components/ScientificConvergence";
+
+import OptimizationLandscape from "@/components/OptimizationLandscape";
+
+import {
+  getLandscape,
+  makeConvergenceSeries,
+} from "@/lib/visualization";
 
 
 export const metadata: Metadata = {
@@ -29,6 +36,9 @@ interface Props {
   searchParams: Promise<{
     error?: string;
     updated?: string;
+    axis_x?: string;
+    axis_y?: string;
+    range_mode?: string;
   }>;
 }
 
@@ -44,6 +54,27 @@ function formatNumeric(
   }
 
   return value.toExponential(precision);
+}
+
+function readAxis(
+  value: string | undefined,
+  dimension: number,
+  fallback: number
+): number {
+  if (
+    typeof value !== "string" ||
+    !/^\d+$/.test(value)
+  ) {
+    return fallback;
+  }
+
+  const axis = Number(value);
+
+  return Number.isInteger(axis) &&
+    axis >= 0 &&
+    axis < dimension
+    ? axis
+    : fallback;
 }
 
 export default async function ExperimentDetailsPage({
@@ -67,6 +98,53 @@ export default async function ExperimentDetailsPage({
 
   const result = experiment.result;
   const parameters = experiment.parameters;
+
+  const dimension = Array.isArray(
+    parameters.initial_x
+  )
+    ? parameters.initial_x.length
+    : 1;
+
+  const axisX = readAxis(
+    query.axis_x,
+    dimension,
+    0
+  );
+
+  const defaultAxisY = axisX === 0 ? 1 : 0;
+
+  const requestedAxisY = readAxis(
+    query.axis_y,
+    dimension,
+    defaultAxisY
+  );
+
+  const sameAxis =
+    dimension > 1 &&
+    axisX === requestedAxisY;
+
+  const axisY = sameAxis
+    ? defaultAxisY
+    : requestedAxisY;
+
+  const rangeMode =
+    query.range_mode === "trajectory"
+      ? "trajectory"
+      : "focus";
+
+  const landscape =
+    dimension > 1
+      ? await getLandscape(
+          id,
+          axisX,
+          axisY,
+          rangeMode
+        )
+      : null;
+
+  const convergenceSeries = [
+    makeConvergenceSeries(experiment),
+  ];
 
   const updateAction =
     updateExperimentAction.bind(null, id);
@@ -247,6 +325,31 @@ export default async function ExperimentDetailsPage({
 
         </div>
 
+        <div className="mb-6 space-y-6">
+
+          <ScientificConvergence
+            series={convergenceSeries}
+          />
+
+          {sameAxis && (
+            <p
+              role="status"
+              className="text-sm text-amber-400"
+            >
+              Select two different coordinates.
+              The vertical coordinate has been adjusted.
+            </p>
+          )}
+
+          {landscape && (
+            <OptimizationLandscape
+              experimentId={id}
+              landscape={landscape}
+            />
+          )}
+
+        </div>
+
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_320px]">
 
           <div className="min-w-0 space-y-6">
@@ -272,8 +375,6 @@ export default async function ExperimentDetailsPage({
                   </p>
                 </div>
               )}
-
-              <ConvergenceChart history={result.history} />
 
             </section>
 

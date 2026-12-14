@@ -19,3 +19,5 @@ Required project work: 175 hours
 | 07.12 | 4 | Implement multidimensional optimization engine and validate against SciPy
 | 09.12 | 3.5 | Integrate advanced optimization with experiment storage and CSV export
 | 10.12 | 6 | Build multidimensional optimization laboratory and mathematical documentation
+| 11.12 | 4 | Implement scientific landscape computation and protected visualization API
+| 11.12 | 11 | Add interactive scientific visualization and experiment comparison
