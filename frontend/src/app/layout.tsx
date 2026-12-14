@@ -62,6 +62,13 @@ export default function RootLayout({
               </Link>
 
               <Link
+                href="/compare"
+                className="text-slate-400 hover:text-white"
+              >
+                Compare
+              </Link>
+
+              <Link
                 href="/login"
                 className="text-slate-400 hover:text-white"
               >

@@ -28,6 +28,8 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Database-backed session authentication
 - NumPy
 - SciPy
+- Plotly.js
+- WebGL-based scientific visualization
 
 ## Current functionality
 
@@ -88,6 +90,22 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Reproducible experiment parameters and CSV export.
 
 [Mathematical engine documentation](docs/mathematical-engine.md)
+
+### Advanced Scientific Visualization
+
+- Interactive 3D objective function surfaces.
+- Contour plots with optimization trajectories.
+- Coordinate selection for multidimensional problems.
+- Fixed-coordinate mathematical slices.
+- Linear and logarithmic convergence plots.
+- Gradient norm visualization.
+- Comparison of up to five saved experiments.
+- Numerical result comparison tables.
+- Experimental parameter comparison.
+- PNG chart export.
+- Protected visualization endpoints.
+
+[Visualization documentation](docs/visualization.md)
 
 ## Experiment API
 
