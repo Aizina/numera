@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Form from "next/form";
 
 import type {
   Data,
@@ -42,6 +43,13 @@ export default function OptimizationLandscape({
     return logHeight
       ? Math.log1p(value) / Math.LN10
       : value;
+  }
+
+  function pointLabel(point: LandscapeData["segments"][number][number]) {
+    const label = `Iteration ${point.iteration}<br>Slice value: ${point.z.toExponential(5)}`;
+    return landscape.dimension > 2 && point.loss != null
+      ? `${label}<br>Recorded loss: ${point.loss.toExponential(5)}`
+      : label;
   }
 
   const z = landscape.z.map(
@@ -96,11 +104,7 @@ export default function OptimizationLandscape({
           (point) => point.y
         );
 
-        const text = segment.map(
-          (point) =>
-            `Iteration ${point.iteration}` +
-            `<br>Slice value: ${point.z.toExponential(5)}`
-        );
+        const text = segment.map(pointLabel);
 
         const common = {
           name: "Optimization trajectory",
@@ -181,9 +185,7 @@ export default function OptimizationLandscape({
         size: 8,
       },
 
-      text: [
-        `Iteration ${point.iteration}`,
-      ],
+      text: [pointLabel(point)],
 
       hovertemplate:
         "%{text}<extra>%{fullData.name}</extra>",
@@ -307,9 +309,9 @@ export default function OptimizationLandscape({
         </p>
       </header>
 
-      <form
+      <Form
         action={`/experiments/${experimentId}`}
-        method="get"
+        scroll={false}
         key={`${landscape.axis_x}-${landscape.axis_y}-${landscape.range_mode}`}
         className="mb-5 grid gap-4 sm:grid-cols-2"
       >
@@ -397,7 +399,7 @@ export default function OptimizationLandscape({
           </button>
         </div>
 
-      </form>
+      </Form>
 
       <div className="flex flex-wrap items-center gap-3">
 
@@ -444,7 +446,7 @@ export default function OptimizationLandscape({
       <PlotlyChart
         data={data}
         layout={layout}
-        filename={`experiment-${experimentId}-${view}`}
+        filename={`experiment-${experimentId}-${view}-${xLabel}-${yLabel}-${landscape.range_mode}${logHeight ? "-log" : ""}`}
         height={490}
       />
 

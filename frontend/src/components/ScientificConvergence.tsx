@@ -52,7 +52,7 @@ export default function ScientificConvergence({
       return {
         type: "scatter",
 
-        mode: "lines+markers",
+        mode: values.length > 200 ? "lines" : "lines+markers",
 
         name: experiment.name,
 

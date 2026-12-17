@@ -18,6 +18,7 @@ export interface LandscapePoint {
   x: number;
   y: number;
   z: number;
+  loss: number | null;
 }
 
 
@@ -66,8 +67,8 @@ export function makeConvergenceSeries(
         iteration: point.iteration,
         loss: point.loss,
 
-        gradient_norm: Array.isArray(point.gradient)
-          ? Math.hypot(...point.gradient)
+        gradient_norm: "gradient_norm" in point
+          ? point.gradient_norm
           : Math.abs(point.gradient),
       })
     ),
