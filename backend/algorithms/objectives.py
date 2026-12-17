@@ -13,18 +13,23 @@ def quadratic_matrix(function: str, dimension: int):
     raise ValueError("Not a quadratic objective")
 
 
-def value(function: str, x):
+def values(function: str, x: np.ndarray):
+    """Evaluate one point or a batch with coordinates on the last axis."""
     if function == "rosenbrock":
-        return float(
-            np.sum(
-                100 * (x[1:] - x[:-1] ** 2) ** 2
-                + (1 - x[:-1]) ** 2
-            )
+        return np.sum(
+            100 * (x[..., 1:] - x[..., :-1] ** 2) ** 2
+            + (1 - x[..., :-1]) ** 2,
+            axis=-1,
         )
 
-    A = quadratic_matrix(function, len(x))
+    A = quadratic_matrix(function, x.shape[-1])
+    if x.ndim == 1:
+        return 0.5 * x @ A @ x
+    return np.sum((0.5 * x @ A) * x, axis=-1)
 
-    return float(0.5 * x @ A @ x)
+
+def value(function: str, x):
+    return float(values(function, np.asarray(x)))
 
 
 def gradient(function: str, x):

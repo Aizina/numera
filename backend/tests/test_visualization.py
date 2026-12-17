@@ -114,3 +114,21 @@ def test_full_trajectory_range():
     assert data["visible_points"] == 2
     assert max(data["x"]) >= 100
     assert max(data["y"]) >= 100
+
+@pytest.mark.parametrize("function", ["sphere", "rosenbrock", "ill_conditioned"])
+def test_swapped_axes_match_scalar_objective(function):
+    anchor = [1.5, -2, 3, 0.25]
+    history = [
+        {"iteration": 0, "x": anchor, "loss": value(function, np.array(anchor))},
+        {"iteration": 1, "x": [0, 0, 0, 0], "loss": value(function, np.zeros(4))},
+    ]
+    data = build_landscape(function, anchor, history, axis_x=3, axis_y=0)
+
+    for row, col in [(0, 60), (45, 12), (60, 0)]:
+        point = np.array([data["y"][row], -2, 3, data["x"][col]])
+        assert data["z"][row][col] == pytest.approx(value(function, point))
+
+    last = data["segments"][0][-1]
+    assert last["loss"] == history[-1]["loss"]
+    assert last["z"] == pytest.approx(value(function, np.array([0., -2, 3, 0])))
+    assert last["loss"] != last["z"]
