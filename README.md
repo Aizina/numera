@@ -106,6 +106,7 @@ Helsinki Full Stack Web Development Project, targeting 10 ECTS.
 - Protected visualization endpoints.
 
 [Visualization documentation](docs/visualization.md)
+· [Nine runs on Rosenbrock and an ill-conditioned quadratic](docs/visualization.md#reference-experiments)
 
 ## Experiment API
 
@@ -116,6 +117,7 @@ All experiment endpoints require authentication.
 | POST | /api/experiments | Create an experiment |
 | GET | /api/experiments | List experiments |
 | GET | /api/experiments/{id} | Get experiment details |
+| GET | /api/experiments/{id}/landscape | Get a 2D slice and projected trajectory |
 | PUT | /api/experiments/{id} | Update metadata |
 | DELETE | /api/experiments/{id} | Delete experiment |
 | POST | /api/experiments/{id}/rerun | Reproduce an experiment |

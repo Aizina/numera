@@ -1,6 +1,6 @@
 import numpy as np
 
-from algorithms.objectives import value
+from algorithms.objectives import values
 
 
 GRID_SIZE = 61
@@ -92,21 +92,15 @@ def build_landscape(
         GRID_SIZE,
     )
 
-    def slice_value(x, y):
-        point = anchor.copy()
+    # Rows hold y constant. Use the same slice for the grid and the path.
+    grid = np.broadcast_to(anchor, (GRID_SIZE, GRID_SIZE, dimension)).copy()
+    grid[..., axis_x] = x_values
+    grid[..., axis_y] = y_values[:, None]
+    z_values = values(function, grid)
 
-        point[axis_x] = x
-        point[axis_y] = y
-
-        return value(function, point)
-
-    z_values = [
-        [
-            slice_value(x, y)
-            for x in x_values
-        ]
-        for y in y_values
-    ]
+    projected = np.broadcast_to(anchor, trajectory.shape).copy()
+    projected[:, [axis_x, axis_y]] = trajectory[:, [axis_x, axis_y]]
+    heights = values(function, projected)
 
     segments = []
     current_segment = []
@@ -124,7 +118,8 @@ def build_landscape(
                 "iteration": history[index]["iteration"],
                 "x": x,
                 "y": y,
-                "z": slice_value(x, y),
+                "z": float(heights[index]),
+                "loss": history[index].get("loss"),
             })
 
             visible_count += 1
@@ -145,7 +140,7 @@ def build_landscape(
         "range_mode": range_mode,
         "x": x_values.tolist(),
         "y": y_values.tolist(),
-        "z": z_values,
+        "z": z_values.tolist(),
         "segments": segments,
         "visible_points": visible_count,
         "total_points": len(history),
